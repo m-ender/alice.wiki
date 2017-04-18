@@ -64,3 +64,25 @@ We can distinguish three important cases for these kinds of commands:
 - If the string contains both digits and non-digits, we get a weird mixture of these two behaviours: whenever there's a digit, this digit will be pushed but then the command will be repeatedly applied for each non-digit to the current state of the stack. E.g. folding `h` over `xx1xxx3xx` will add **2** to the top of the stack and then push **4** (**= 1+3**) and **5** (**= 3+2**).
 
 Apart from this, the above considerations for unary and binary commands apply in Cardinal mode as well when folding over strings of digits.
+
+## Iterating Iterators
+
+The most complex behaviour you can obtain from iterators is to run `&` itself when an iterator is already in the queue, as this is the only way to get multiple iterators into the queue at once. There are four cases to distinguish:
+
+- **Repeating Repeat:** If we have `&&` in Cardinal mode, the second `&` will be repeated according to the first. This means that the first `&` determines how many repetitions we want to enqueue, and the second one enqueues those. If our stack is **(..., 2, 0, 5, 3)** from bottom to top, and we run `&&abc`, this will execute `a` twice times, skip `b` and execute `c` twice.
+- **Repeating Fold:** This is basically the same as the previous case, only that multiple strings will be popped to enqueue several folding operators.
+- **Folding Repeat:** Folding Cardinal `&` over a string containing digits, is similar to using `&&` in Cardinal mode. We simply end up enqueuing each digit as a separate iterator. The main difference is where we get those individual iterators from and that we don't need to explicitly determine the number of iterators we want to enqueue.
+- **Folding Fold:** Using `&&` in Cardinal mode enqueues each character of the string as a separate iterator. For example if the stack holds the string **"XYZ"** and we execute `&&abc`, we will push **"X"** before running `a`, **"Y"** before running `b` and then **"Z"** before running `c`. The usefulness of this is likely limited to very specific situations but it can help simplify some stack manipulation, since we can abuse the iterator queue as temporary storage of the individual characters.
+
+Of course, it's also possible to chain more than two `&`, but the situations where this is useful will be very rare and figuring them out is left as an exercise to the reader.
+
+When we're talking about combining iterators, we should also mention `#` and `$` again. Repeating `#` skips the next **n** commands (even if there are further iterators enqueued). Repeating `$` will pop **n** values and skip one command for each falsy value among them. Folding over these is also possible but probably less useful (in particular, folding over `$` in Ordinal mode does nothing at all, except consume the iterator).
+
+## Idempotent Commands
+
+Some commands are idempotent, which means that the effect of executing them repeatedly is the same as executing them once. The canonical example of an idempotent operation is probably taking the absolute value of a number.
+
+These are clearly special when talking about repetition, but it also means there's less to talk about. Using repetition on them doesn't lead to any new behaviour, but it makes repetition even more useful for conditional execution. In these cases, the command gets executed for a positive argument and doesn't for a non-positive one.
+
+- **Idempotent Cardinal commands:** `@<>^vHluDbs`. `c` is idempotent unless its argument is `1`.
+- **Idempotent Ordinal commands:** `@<>^vHmluDcfUbrs`.
