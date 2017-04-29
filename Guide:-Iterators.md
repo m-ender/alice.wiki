@@ -90,5 +90,5 @@ Some commands are idempotent, which means that the effect of executing them repe
 
 These are clearly special when talking about repetition, but it also means there's less to talk about. Using repetition on them doesn't lead to any new behaviour, but it makes repetition even more useful for conditional execution. In these cases, the command gets executed for a positive argument and doesn't for a non-positive one.
 
-- **Idempotent Cardinal commands:** `@<>^vHluDbs`. `c` is idempotent unless its argument is `1`.
-- **Idempotent Ordinal commands:** `@<>^vHmluDcfUbrs`.
+- **Idempotent Cardinal commands:** `@<>^vKHluDbs`. `c` is idempotent unless its argument is `1`.
+- **Idempotent Ordinal commands:** `@<>^vKHmluDcfUbrs`.
