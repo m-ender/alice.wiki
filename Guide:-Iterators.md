@@ -3,13 +3,13 @@
 One of Alice's more powerful concepts is that of iterators, inspired by [Befunge 98](https://github.com/catseye/Funge-98/blob/master/doc/funge98.markdown)'s `k`, which repeats the next command **n** times. This concept has been slightly generalised with an *iterator queue* and two different kinds of iterators in Alice. The relevant command is `&`:
 
 - In Cardinal mode, it pops an integer **n** which is used as a **repetition iterator**. It's similar to Befunge's `k` in that it repeats a command **n** times.
-- In Ordinal mode, it pops a string **s** which is used as a **folding iterator**. This on repeats a command once for each character in **s**, but before doing so it pushes that character to the stack. This *folds* the command over the string **s**. (Some languages use the term "reduce" instead of "fold".)
+- In Ordinal mode, it pops a string **s** which is used as a **folding iterator**. This one repeats a command once for each character in **s**, but before doing so it pushes that character to the stack. This *folds* the command over the string **s** from the left. (Some languages use the term "reduce" instead of "fold".)
 
-The iterator queue comes into play when multiple iterators are added before one can be used (this can in fact only happen when iterators are themselves applied to iterators). Whenever `&` is used, the iterator gets added to the end of the iterator queue (which is usually empty). Whenever a command needs to be executed, an iterator gets dequeued and is used to determine how that command should be repeated (if the queue is empty, it's treated as if it contained a single **1** iterator, so the command is executed once).
+The iterator queue comes into play when multiple iterators are added before one can be used (this can in fact only happen when iterators are themselves applied to `&`). Whenever `&` is used, the iterator gets added to the end of the iterator queue (which is usually empty). Whenever a command needs to be executed, an iterator gets dequeued and is used to determine how that command should be repeated (if the queue is empty, it's treated as if it contained a single **1** iterator, so the command is executed once).
 
 There is one other way to modify the iterator queue and that is with the skipping commands, `#` and `$`. These put a **0** iterator at the *front* of the queue (unconditionally and conditionally, respectively), so they will skip a command before looking at any further iterators.
 
-It's important that we're talking about *commands* in the above paragraphs, because a few cells are not considered commands, in particular `/\_|`. Since the first two effect mode changes, this means that both repetition and folding can be used in either mode on any command. That leads to a lot of non-trivial interaction between iterators and the various available commands. This guide is meant to act as a reference for all the possible effects of iterators.
+It's important that we're talking about *commands* in the above paragraphs, because a few cells are not considered commands, in particular `/\_|`. Since the first two change Alice's mode, this means that both repetition and folding can be used in either mode on any command. That leads to a lot of non-trivial interaction between iterators and the various available commands. This guide is meant to act as a reference for all the possible effects of iterators.
 
 ## Repetition: Basics
 
@@ -17,7 +17,7 @@ Whether a repetition iterator is applied to a Cardinal or Ordinal command doesn'
 
 Note that negative repetition iterators are treated as zeros. So really, an iterator **n** means that the affected command is executed **max(0, n)** times.
 
-Since **0** iterators skip a command, `&` can also be used to execute commands conditionally. If you know that the argument of `&` is either **0** or **1**, this can be used to execute the command only if the value is **1**. That makes it similar to `$`, but there are a few crucial differences:
+Since **0** iterators skip a command, `&` can also be used to execute commands conditionally. If you know that the argument of `&` is either **0** (or negative) or **1**, this can be used to execute the command only if the value is **1**. That makes it similar to `$`, but there are a few crucial differences:
 
 - `$` will execute the next command if its argument is negative, whereas `&` won't.
 - `$` will execute the next command only once even if its argument is greater than **1**.
@@ -25,9 +25,15 @@ Since **0** iterators skip a command, `&` can also be used to execute commands c
 
 Otherwise, `&` is generally used for its intended purpose of repeating a single command a set number of times.
 
+Two important classes of operators here are unary and binary operators.
+
+On unary operators with one output, the top of the stack is simply transformed **n** times.
+
+On binary operators with one output, repetition essentially implements a folding operation form the *right*. The top **n+1** stack elements are folded into one, going from the top to the bottom.
+
 ## Folding: Basics
 
-For folding it does make a difference whether the iterator is used in Cardinal or Ordinal mode, because Cardinal mode will attempt to convert the current character before applying each iterator of the current command.
+For folding, it does make a difference whether the iterator is used in Cardinal or Ordinal mode, because Cardinal mode will attempt to convert the current character before applying each iteration of the current command.
 
 But before we get to that, note that folding operators can also be used to skip commands by using the empty string, **""**, as an iterator. This will lead to the relevant command being skipped in either mode. But note that using a non-empty string will not be equivalent to any form of `$` because it will push at least one character to the stack before executing a command.
 
@@ -37,9 +43,9 @@ For further basic usage notes of folding, we need to look at the mode it's used 
 
 This is the more straight-forward case, since we're using a string-based iterator in the string-based mode. Alice will simply go through the iterator character by character, push that character, and then execute the command.
 
-If the command is binary (i.e. it uses two operands from the stack), we get the usual folding (or reducing) behaviour the iterators get their name from. But for other kinds of commands, we actually get different kinds of useful iterator behaviour.
+If the command is binary (i.e. it uses two operands from the stack), we get the usual left-folding (or reducing) behaviour the iterators get their name from. But for other kinds of commands, we actually get different kinds of useful iterator behaviour.
 
-If the command is unary, we essentially *map* the command over the string by applying it to each character individually. But note that the string is split up into its individual characters in the process. If we remember the string length up front, we can join them again at the end. To be fair, there aren't a lot of useful unary commands that don't operate on each character anyway, but as an example we can use `g` to use each character as a label on the grid and replace it with the diagonal after it (the digits are merely there to show the diagonals being returned):
+If the command is unary, we essentially *map* the command over the string by applying it to each character individually. But note that the string is split up into its individual characters in the process. If we remember the string length up front, we can join them again at the end. To be fair, there aren't a lot of useful unary commands that don't operate on each character anyway, but as an example we can use `g` to use each character as a label on the grid and replace it with the diagonal after it:
 
     /
      i           \?t&/
@@ -47,11 +53,11 @@ If the command is unary, we essentially *map* the command over the string by app
        !       &       o
         /[e)q!\         @
 
-[Try it online!](https://tio.run/nexus/alice#@6@vAAJGCsjAhEshE0gZQrkx9iVq@grGXAoKegoGULF0MKkFFFNQhAqpQel8kKCCfnSqZqFiDNxMh///FWO0AA "Alice – TIO Nexus")
+[Try it online!](https://tio.run/nexus/alice#@6@vAAJGCsjAhEshE0gZQrkx9iVq@grGXAoKegoGULF0MKkFFFNQhAqpQel8kKCCfnSqZqFiDNxMh///FWO0AA "Alice – TIO Nexus") (The digits are merely there to show the diagonals being returned.)
 
 If the command is nullary (it pops no arguments, e.g. the constants `a` and `e`, the escape command `'`, leaving string mode with `"` or pushing the current date and time with `T`), this interleaves the characters of the string with the output of the nullary command.
 
-For other commands (e.g. ternary or variadic commands), things get a bit trickier and will be discussed for each command individually below.
+For other commands (e.g. ternary or variadic commands), details will be discussed for each command individually below.
 
 ### Folding in Cardinal mode
 
@@ -69,10 +75,10 @@ Apart from this, the above considerations for unary and binary commands apply in
 
 The most complex behaviour you can obtain from iterators is to run `&` itself when an iterator is already in the queue, as this is the only way to get multiple iterators into the queue at once. There are four cases to distinguish:
 
-- **Repeating Repeat:** If we have `&&` in Cardinal mode, the second `&` will be repeated according to the first. This means that the first `&` determines how many repetitions we want to enqueue, and the second one enqueues those. If our stack is **(..., 2, 0, 5, 3)** from bottom to top, and we run `&&abc`, this will execute `a` twice times, skip `b` and execute `c` twice.
-- **Repeating Fold:** This is basically the same as the previous case, only that multiple strings will be popped to enqueue several folding operators.
-- **Folding Repeat:** Folding Cardinal `&` over a string containing digits, is similar to using `&&` in Cardinal mode. We simply end up enqueuing each digit as a separate iterator. The main difference is where we get those individual iterators from and that we don't need to explicitly determine the number of iterators we want to enqueue.
-- **Folding Fold:** Using `&&` in Cardinal mode enqueues each character of the string as a separate iterator. For example if the stack holds the string **"XYZ"** and we execute `&&abc`, we will push **"X"** before running `a`, **"Y"** before running `b` and then **"Z"** before running `c`. The usefulness of this is likely limited to very specific situations but it can help simplify some stack manipulation, since we can abuse the iterator queue as temporary storage of the individual characters.
+- **Repeating Repeat:** If we have `&&` in Cardinal mode, the second `&` will be repeated according to the first. This means that the first `&` determines how many repetitions we want to enqueue, and the second one enqueues those. If our stack is **(..., 2, 0, 5, 3)** from bottom to top, and we run `&&abc`, this will execute `a` five times, skip `b` and execute `c` twice.
+- **Repeating Fold:** This is basically the same as the previous case, only that multiple strings will be popped to enqueue several folding iterators.
+- **Folding Repeat:** Folding Cardinal `&` over a string containing digits, is similar to using `&&` in Cardinal mode. We simply end up enqueuing each digit as a separate iterator. The main difference is where we get those individual iterators from and that we don't need to explicitly determine the number of iterators we want to enqueue. Folding it over a string that contains a mix of non-digits and digits, will enqueue a mix of digits from the string and integers from the stack.
+- **Folding Fold:** Using `&&` in Ordinal mode enqueues each character of the string as a separate iterator. For example if the stack holds the string **"XYZ"** and we execute `&&abc`, we will push **"X"** before running `a`, **"Y"** before running `b` and then **"Z"** before running `c`. The usefulness of this is likely limited to very specific situations but it can help simplify some stack manipulation, since we can abuse the iterator queue as temporary storage of the individual characters.
 
 Of course, it's also possible to chain more than two `&`, but the situations where this is useful will be very rare and figuring them out is left as an exercise to the reader.
 
