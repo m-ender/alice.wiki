@@ -100,8 +100,8 @@ Another important class of operations are involutions, or self-inverse functions
 
 In the context of repetition, these are special because every other iteration simply cancels the effect. So using repetition on such an operation will only execute it if the iteration is odd and positive.
 
-- **Involutions in Cardinal mode:** `~R`. `n` becomes an involution after the first application.
-- **Involutions in Ordinal mode:** `~QR`. `n` becomes an involution after the first application.
+- **Involutions in Cardinal mode:** `~RN`. `n` becomes an involution after the first application.
+- **Involutions in Ordinal mode:** `~QRN`. `n` becomes an involution after the first application.
 
 ## Repetition and the return address stack: simple loops
 
