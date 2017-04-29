@@ -93,6 +93,16 @@ These are clearly special when talking about repetition, but it also means there
 - **Idempotent Cardinal commands:** `@<>^vKHluDbs`. `c` is idempotent unless its argument is `1`.
 - **Idempotent Ordinal commands:** `@<>^vKHmluDcfUbrs`.
 
+
+## Involutions
+
+Another important class of operations are involutions, or self-inverse functions. These are functions which undo themselves. In other words, when the operation is executed twice, the effect is the same as not executing it at all. A basic example is to multiply a number by **-1**.
+
+In the context of repetition, these are special because every other iteration simply cancels the effect. So using repetition on such an operation will only execute it if the iteration is odd and positive.
+
+- **Involutions in Cardinal mode:** `~R`. `n` becomes an involution after the first application.
+- **Involutions in Ordinal mode:** `~QR`. `n` becomes an involution after the first application.
+
 ## Repetition and the return address stack: simple loops
 
 The return commands `kKwW` can be used quite effectively with repetition to build simple loops for a given number of iterations.
