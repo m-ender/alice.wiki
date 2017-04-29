@@ -92,3 +92,19 @@ These are clearly special when talking about repetition, but it also means there
 
 - **Idempotent Cardinal commands:** `@<>^vKHluDbs`. `c` is idempotent unless its argument is `1`.
 - **Idempotent Ordinal commands:** `@<>^vKHmluDcfUbrs`.
+
+## Repetition and the return address stack: simple loops
+
+The return commands `kKwW` can be used quite effectively with repetition to build simple loops for a given number of iterations.
+
+Using `&w` pushes the address of the `w` to the return address stack **n** times. If you later use `k` it will pop one of those copies from the return address stack and return to the `w` (without executing it again). That means if we have `&w...k`, the `...` will be executed **n+1** times before the return addresses are depleted. If the return address stack was initially empty, then the `k` will simply become a no-op at the end. If you were already using the return address stack, because you're inside a subroutine, you should wrap the loop in its own subroutine, so that the final `k` simply exits that inner subroutine without consuming a return address you wanted to use elsewhere.
+
+Inside the loop, we can also make use of `&k`, `K`, `&W` or `W` to modify the number of iterations dynamically during the loop. Want to skip one iteration? Discard a return address from the stack with `W` or `2&k`. Want to extend the loop by an iteration? Move to the next iteration with `K` instead of `k`.
+
+Remember that the return address stack stores no information about the direction of the IP, so make sure that the IP points in the same direction at the beginning and end of a loop iteration. However, if you make deliberate use of a changing direction, you can actually implement a loop that cycles between two (or three) different loop bodies on each iteration:
+
+    ...number of iterations...&w...even iteration...v
+                               .                    k
+                               >...odd iteration...k>...end of loop...
+
+Extending this to three loop bodies is left an exercise to the reader.
