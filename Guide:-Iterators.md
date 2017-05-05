@@ -116,6 +116,8 @@ Finally, there are a few commands which also push a value without popping one, b
 - `d` in Cardinal mode pushes the stack depth. If you repeat it, this takes into account the value you just pushed, so the values will actually increment. That means if the stack initially contains **m** values and you iterate `d` **n** times, you'll get an integer range from **m** to **m+n-1**. This can be potentially useful if you can manipulate the stack depth to your needs.
 - `d` in Ordinal mode pushes the concatenation of the entire stack. Again, repeating this will take into account what the previous iteration pushed. That means, on each iteration, the string is doubled. If the stack originally contains **"ab", 12, "!"**, the first `d` gives **"ab12!"**, the second one gives **"ab12!ab12!"**, the third one **"ab12!ab12!ab12!ab12!"** and so on.
 
+Of course, all of these commands can also be used with folding iterators. In the case of the first class of commands above, these simply interleave copies of the pushed value with the characters of the string that's being folded over. The most notable case is probably Cardinal `d` whose values will now increase by **2** on every iteration (again, interspersed with the characters from the string). Either way, I expect the usefulness of these folding operations to be very limited.
+
 ## Repetition and the return address stack: simple loops
 
 The return commands `kKwW` can be used quite effectively with repetition to build simple loops for a given number of iterations.
