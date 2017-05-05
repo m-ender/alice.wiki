@@ -103,6 +103,19 @@ In the context of repetition, these are special because every other iteration si
 - **Involutions in Cardinal mode:** `~RN`. `n` becomes an involution after the first application.
 - **Involutions in Ordinal mode:** `~QRN`. `n` becomes an involution after the first application.
 
+## Repeated data
+
+Some of the simplest commands are those that take no input and push some value to the stack. Primarily, those include the digits `0` to `9` in Cardinal mode, the constants `a` and `e` (**10**, **"\n"**, and **-1**, **""**, respectively), escaped cells `'x` and string mode `"..."`. Using these with a repetition operator does the obvious thing, which can be quite useful: it pushes that many copies of this value.
+
+There are a few other commands which work like this though. `?` retrieves the current cell or string from the tape and repeating it pushes the value that many times. `q` retrieves the current tape position or the entire tape joined into a single string. `M` in Cardinal mode pushes the number of remaining command-line arguments. The duplication operator `.` sort of falls into this category as well, since repeating it will push the same value once for each iteration (just that the value itself is read from the stack).
+
+Finally, there are a few commands which also push a value without popping one, but which can or will push different values if repeated:
+
+- `T` in Ordinal mode will repeatedly push the current time. If you repeat it often enough this process will take enough time that the actual string can change in the process. There's probably no reasonable use case for this though.
+- `M` in Ordinal mode pushes and consumes a command-line argument. That means repeating `M` will push consecutive arguments.
+- `d` in Cardinal mode pushes the stack depth. If you repeat it, this takes into account the value you just pushed, so the values will actually increment. That means if the stack initially contains **m** values and you iterate `d` **n** times, you'll get an integer range from **m** to **m+n-1**. This can be potentially useful if you can manipulate the stack depth to your needs.
+- `d` in Ordinal mode pushes the concatenation of the entire stack. Again, repeating this will take into account what the previous iteration pushed. That means, on each iteration, the string is doubled. If the stack originally contains **"ab", 12, "!"**, the first `d` gives **"ab12!"**, the second one gives **"ab12!ab12!"**, the third one **"ab12!ab12!ab12!ab12!"** and so on.
+
 ## Repetition and the return address stack: simple loops
 
 The return commands `kKwW` can be used quite effectively with repetition to build simple loops for a given number of iterations.
