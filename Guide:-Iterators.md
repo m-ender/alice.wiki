@@ -67,7 +67,7 @@ We can distinguish three important cases for these kinds of commands:
 
 - If the string contains no digits whatsoever, none of the characters will survive. In this case, the iterator is effectively equivalent to a repetition iterator of the length of the string. E.g. folding `h` over `"abc"` will add **3** to the top of the stack.
 - If the string contains only digits, each digit will be converted to its numerical value, and we get the usual folding operation, but over these small integers instead of characters. E.g. folding `+` over `"123"` will add **6** to the top of the stack.
-- If the string contains both digits and non-digits, we get a weird mixture of these two behaviours: whenever there's a digit, this digit will be pushed but then the command will be repeatedly applied for each non-digit to the current state of the stack. E.g. folding `h` over `xx1xxx3xx` will add **2** to the top of the stack and then push **4** (**= 1+3**) and **5** (**= 3+2**).
+- If the string contains both digits and non-digits, we get a weird mixture of these two behaviours: whenever there's a digit, this digit will be pushed and the command will run on it. But then the command will be repeatedly applied again for each non-digit to the current state of the stack. E.g. folding `h` over `xx1xxx3xx` will add **2** to the top of the stack and then push **5** (**= 1+4**) and **6** (**= 3+3**).
 
 Apart from this, the above considerations for unary and binary commands apply in Cardinal mode as well when folding over strings of digits.
 
